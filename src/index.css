@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0a0e1a;
+  --color-card: #131829;
+  --color-card2: #1a2035;
+  --color-accent: #f5c542;
+  --color-accent2: #e8a020;
+  --color-text: #e8eaf0;
+  --color-text2: #8892a8;
+  --color-border: #252d45;
+  --color-success: #3ddc84;
+  --color-error: #ff5252;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  margin: 0;
+}
