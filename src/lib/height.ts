@@ -1,12 +1,14 @@
 import type { HeightResult } from '../types';
 
-function calculateStats(height: number, scale: number): { error: true } | HeightResult {
-  const currentHeight = 7.6 - (8.3 * scale) - (3 * height);
-  if (currentHeight < -1 || currentHeight > 15) return { error: true };
-  return { scale, height_raw: height };
+function compute(v: number, s: number): number {
+  return 7.6 - 8.3 * s - 3 * v;
 }
 
-export function decodeAndCalculate(rawData: string): { error: true } | HeightResult {
+function isValidHeight(h: number): boolean {
+  return h >= -1 && h <= 15;
+}
+
+export function decodeAndCalculate(rawData: string): HeightResult {
   try {
     const startMarker = 'ImJvZHki';
     const startIndex = rawData.indexOf(startMarker);
@@ -16,13 +18,13 @@ export function decodeAndCalculate(rawData: string): { error: true } | HeightRes
       if (pad) b64 += '='.repeat(4 - pad);
       const txt = atob(b64);
       const hMatch = txt.match(/eigh/i);
-      if (!hMatch) return { error: true };
+      if (!hMatch) return { success: false, error: 'Could not parse height from QR data.' };
       const hIdx = hMatch.index!;
       const hNum = txt.substring(hIdx).match(/(-?\d*\.?\d+|-?\d+\.?\d*)/);
-      if (!hNum) return { error: true };
+      if (!hNum) return { success: false, error: 'Could not extract height value.' };
       const height = parseFloat(hNum[1]);
       const sMatch = txt.match(/scale/i);
-      if (!sMatch) return { error: true };
+      if (!sMatch) return { success: false, error: 'Could not find scale in QR data.' };
       const sSub = txt.substring(sMatch.index! + sMatch[0].length);
       const nums = sSub.match(/(-?\d+\.?\d*(?:[eE][-+]?\d+)?)/g) || [];
       let scale: number | undefined;
@@ -36,11 +38,10 @@ export function decodeAndCalculate(rawData: string): { error: true } | HeightRes
           break;
         }
       }
-      if (scale === undefined) return { error: true };
-      return calculateStats(height, scale);
+      if (scale === undefined) return { success: false, error: 'Could not parse scale from QR data.' };
+      return computeAndPackage(height, scale);
     }
 
-    // Method B: standard o= base64
     let b64 = rawData;
     const oIdx = b64.indexOf('o=');
     if (oIdx !== -1) b64 = b64.substring(oIdx + 2);
@@ -51,7 +52,7 @@ export function decodeAndCalculate(rawData: string): { error: true } | HeightRes
     try {
       txt = atob(b64);
     } catch {
-      return { error: true };
+      return { success: false, error: 'Invalid base64 encoding in QR data.' };
     }
 
     let height: number | null = null;
@@ -105,10 +106,25 @@ export function decodeAndCalculate(rawData: string): { error: true } | HeightRes
       }
     }
 
-    if (height !== null && scale !== null) return calculateStats(height, scale);
-    if (height !== null || scale !== null) return { error: true };
-    return { error: true };
+    if (height !== null && scale !== null) return computeAndPackage(height, scale);
+    return {
+      success: false,
+      error: height !== null || scale !== null
+        ? 'Incomplete QR data: found height or scale but not both.'
+        : 'Could not decode QR data: no recognizable height or scale values.',
+    };
   } catch {
-    return { error: true };
+    return { success: false, error: 'Unexpected error while decoding QR data.' };
   }
+}
+
+function computeAndPackage(height: number, scale: number): HeightResult {
+  const current = compute(height, scale);
+  if (!isValidHeight(current)) {
+    return {
+      success: false,
+      error: `Height ${current.toFixed(2)} is outside the valid range (−1 to 15). Make sure this is an Outfit QR code.`,
+    };
+  }
+  return { success: true, data: { scale, height_raw: height } };
 }

@@ -12,10 +12,15 @@ export function HeightBar({ value }: HeightBarProps) {
         <span>Tall (2.00)</span>
       </div>
       <div
+        role="progressbar"
+        aria-valuenow={value}
+        aria-valuemin={-2}
+        aria-valuemax={2}
+        aria-label={`Height: ${value.toFixed(2)}`}
         className="relative h-4 rounded-md overflow-hidden"
         style={{
           background:
-            'linear-gradient(90deg, #93c5fd, #60a5fa, #3b82f6, #2563eb, #3b82f6, #60a5fa, #93c5fd)',
+            'linear-gradient(90deg, #c4b5fd, #a78bfa, #8b5cf6, #7c3aed, #8b5cf6, #a78bfa, #c4b5fd)',
         }}
       >
         <div

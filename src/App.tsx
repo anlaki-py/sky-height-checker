@@ -1,6 +1,10 @@
+import { lazy, Suspense } from 'react';
 import { useQR } from './hooks/useQR';
 import { UploadCard } from './components/UploadCard';
-import { ResultsCard } from './components/ResultsCard';
+
+const ResultsCard = lazy(() =>
+  import('./components/ResultsCard').then((m) => ({ default: m.ResultsCard })),
+);
 
 export default function App() {
   const { canvasRef, result, error, loading, processFile, processURL } = useQR();
@@ -14,7 +18,7 @@ export default function App() {
 
       <UploadCard onFile={processFile} onURL={processURL} error={error} loading={loading} />
 
-      {result && <div className="mt-5 w-full max-w-md"><ResultsCard result={result} /></div>}
+      {result && <div className="mt-5 w-full max-w-md"><Suspense fallback={null}><ResultsCard result={result} /></Suspense></div>}
 
       <canvas ref={canvasRef} className="hidden" />
     </div>

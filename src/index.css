@@ -3,12 +3,25 @@
 @theme {
   --color-bg: #ffffff;
   --color-surface: #f8f9fa;
-  --color-accent: #2563eb;
-  --color-accent2: #1d4ed8;
+  --color-accent: #9333ea;
+  --color-accent2: #7e22ce;
   --color-text: #111827;
   --color-text2: #6b7280;
   --color-border: #e5e7eb;
   --color-error: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f172a;
+    --color-surface: #1e293b;
+    --color-accent: #c084fc;
+    --color-accent2: #a855f7;
+    --color-text: #f1f5f9;
+    --color-text2: #94a3b8;
+    --color-border: #334155;
+    --color-error: #f87171;
+  }
 }
 
 body {
@@ -17,4 +30,5 @@ body {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   min-height: 100vh;
   margin: 0;
+  transition: background 0.3s, color 0.3s;
 }
