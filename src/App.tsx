@@ -6,23 +6,11 @@ export default function App() {
   const { canvasRef, result, error, loading, processFile, processURL } = useQR();
 
   return (
-    <div
-      className="min-h-screen flex flex-col items-center px-4 py-6 pb-12"
-      style={{
-        backgroundImage: 'radial-gradient(ellipse at 50% 0%, #1a2240 0%, transparent 70%)',
-      }}
-    >
-      <h1
-        className="text-[1.6rem] font-bold mb-1"
-        style={{
-          background: 'linear-gradient(135deg, #f5c542, #ffe0a0)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-        }}
-      >
-        ✨ Sky: CotL Height Tool
+    <div className="min-h-screen flex flex-col items-center px-4 py-8">
+      <h1 className="text-xl font-bold mb-1 text-text">
+        Sky Height Checker
       </h1>
-      <p className="text-sm text-text2 mb-7">Decode your Sky kid's height from the Outfit QR Code</p>
+      <p className="text-sm text-text2 mb-6">Decode your Sky kid's height from the Outfit QR Code</p>
 
       <UploadCard onFile={processFile} onURL={processURL} error={error} loading={loading} />
 

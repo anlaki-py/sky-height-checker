@@ -1,17 +1,9 @@
 import type { HeightResult } from '../types';
 
-export function calculateStats(height: number, scale: number): { error: true } | HeightResult {
+function calculateStats(height: number, scale: number): { error: true } | HeightResult {
   const currentHeight = 7.6 - (8.3 * scale) - (3 * height);
   if (currentHeight < -1 || currentHeight > 15) return { error: true };
-  const tallestHeight = 7.6 - (8.3 * scale) - (3 * -2.0);
-  const shortestHeight = 7.6 - (8.3 * scale) - (3 * 2.0);
-  return {
-    current: currentHeight,
-    tallest: tallestHeight,
-    shortest: shortestHeight,
-    scale,
-    height_raw: height,
-  };
+  return { scale, height_raw: height };
 }
 
 export function decodeAndCalculate(rawData: string): { error: true } | HeightResult {

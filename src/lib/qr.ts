@@ -27,28 +27,45 @@ export function scanQR(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
 ): string | null {
-  const scales = [1, 0.5, 0.25, 0.75, 1.5];
-  const procs: ((d: ImageData) => ImageData)[] = [
-    (d) => d,
-    (d) => preprocess(d, 50, 0),
-    (d) => preprocess(d, 100, 20),
-    (d) => preprocess(d, 80, -20),
-    (d) => binarize(d, 128),
-    (d) => binarize(d, 100),
-    (d) => binarize(d, 150),
-  ];
+  const scales = [0.5, 0.75, 1.0];
+
   for (const s of scales) {
     canvas.width = img.width * s;
     canvas.height = img.height * s;
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
     const orig = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    for (const p of procs) {
+
+    // Fast passes — don't invert
+    const fastPasses: ((d: ImageData) => ImageData)[] = [
+      (d) => d,
+      (d) => preprocess(d, 50, 0),
+      (d) => binarize(d, 128),
+      (d) => binarize(d, 100),
+    ];
+
+    for (const p of fastPasses) {
       const pd = p(orig);
       const code = jsQR(pd.data, pd.width, pd.height, {
-        inversionAttempts: 'attemptBoth',
+        inversionAttempts: 'dontInvert',
       });
       if (code && code.data) return code.data;
     }
+
+    // Slower fallback — try inversion, only at 1.0 scale
+    if (s === 1.0) {
+      const fallbackPasses: ((d: ImageData) => ImageData)[] = [
+        (d) => preprocess(d, 80, -20),
+        (d) => binarize(d, 150),
+      ];
+      for (const p of fallbackPasses) {
+        const pd = p(orig);
+        const code = jsQR(pd.data, pd.width, pd.height, {
+          inversionAttempts: 'attemptBoth',
+        });
+        if (code && code.data) return code.data;
+      }
+    }
   }
+
   return null;
 }

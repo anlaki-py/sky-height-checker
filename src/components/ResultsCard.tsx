@@ -5,37 +5,35 @@ interface ResultsCardProps {
   result: HeightResult;
 }
 
-function ResultItem({ label, value, full = false }: { label: string; value: string; full?: boolean }) {
-  return (
-    <div
-      className={`bg-card2 border border-border rounded-xl p-4 ${full ? 'col-span-full' : ''}`}
-    >
-      <div className="text-[0.7rem] uppercase tracking-[0.8px] text-text2 mb-1.5">
-        {label}
-      </div>
-      <div className={`text-accent font-bold font-mono ${full ? 'text-2xl' : 'text-xl'}`}>
-        {value}
-      </div>
-    </div>
-  );
-}
-
 export function ResultsCard({ result }: ResultsCardProps) {
   return (
-    <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md">
-      <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
-        <span>📏</span> Height Results
-      </h2>
-
-      <div className="grid grid-cols-2 gap-3 max-[500px]:grid-cols-1">
-        <ResultItem label="Current Height" value={result.current.toFixed(4)} full />
-        <ResultItem label="Raw Height" value={String(result.height_raw)} />
-        <ResultItem label="Raw Scale" value={String(result.scale)} />
-        <ResultItem label="Tallest Possible" value={result.tallest.toFixed(4)} />
-        <ResultItem label="Shortest Possible" value={result.shortest.toFixed(4)} />
+    <div className="w-full max-w-md">
+      <div className="flex gap-4 mb-4">
+        <div className="flex-1 border border-border rounded-lg p-3.5">
+          <div className="text-[0.65rem] uppercase tracking-wider text-text2 mb-0.5">
+            CURRENT HEIGHT
+          </div>
+          <div className="text-xl font-bold font-mono text-accent">
+            {result.height_raw.toFixed(4)}
+          </div>
+          <div className="text-[0.6rem] text-text2 mt-0.5">
+            Changeable by spells
+          </div>
+        </div>
+        <div className="flex-1 border border-border rounded-lg p-3.5">
+          <div className="text-[0.65rem] uppercase tracking-wider text-text2 mb-0.5">
+            RAW SCALE
+          </div>
+          <div className="text-xl font-bold font-mono text-accent">
+            {String(result.scale)}
+          </div>
+          <div className="text-[0.6rem] text-text2 mt-0.5">
+            Permanently set at account creation
+          </div>
+        </div>
       </div>
 
-      <HeightBar value={result.current} />
+      <HeightBar value={result.height_raw} />
     </div>
   );
 }

@@ -10,7 +10,6 @@ interface UseQRReturn {
   loading: boolean;
   processFile: (file: File) => void;
   processURL: (url: string) => void;
-  clearResult: () => void;
 }
 
 export function useQR(): UseQRReturn {
@@ -33,9 +32,9 @@ export function useQR(): UseQRReturn {
       const img = new Image();
       img.onload = () => {
         const canvas = canvasRef.current;
-        if (!canvas) return;
+        if (!canvas) { setLoading(false); return; }
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        if (!ctx) return;
+        if (!ctx) { setLoading(false); return; }
         const data = scanQR(canvas, ctx, img);
         if (data) {
           const res = decodeAndCalculate(data);
@@ -78,10 +77,5 @@ export function useQR(): UseQRReturn {
     }
   }, []);
 
-  const clearResult = useCallback(() => {
-    setResult(null);
-    setError(null);
-  }, []);
-
-  return { canvasRef, result, error, loading, processFile, processURL, clearResult };
+  return { canvasRef, result, error, loading, processFile, processURL };
 }
