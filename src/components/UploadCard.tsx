@@ -5,9 +5,11 @@ interface UploadCardProps {
   onURL: (url: string) => void;
   error: string | null;
   loading: boolean;
+  previewUrl: string | null;
+  onClear: () => void;
 }
 
-export function UploadCard({ onFile, onURL, error, loading }: UploadCardProps) {
+export function UploadCard({ onFile, onURL, error, loading, previewUrl, onClear }: UploadCardProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const urlInputRef = useRef<HTMLInputElement>(null);
@@ -46,8 +48,9 @@ export function UploadCard({ onFile, onURL, error, loading }: UploadCardProps) {
   );
 
   const handleDropClick = useCallback(() => {
+    if (loading) return;
     fileInputRef.current?.click();
-  }, []);
+  }, [loading]);
 
   const handleDropKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -76,6 +79,8 @@ export function UploadCard({ onFile, onURL, error, loading }: UploadCardProps) {
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+          loading ? 'opacity-60 pointer-events-none' : ''
+        } ${
           isDragging
             ? 'border-accent bg-accent/5'
             : 'border-border hover:border-accent'
@@ -132,20 +137,46 @@ export function UploadCard({ onFile, onURL, error, loading }: UploadCardProps) {
         </button>
       </div>
 
-      {(error || loading) && (
-        <div
-          className={`flex items-center justify-center gap-2 py-2 px-3 text-sm mt-3 ${
-            error ? 'text-error' : 'text-accent'
-          }`}
-        >
-          {loading ? (
-            <>
-              <span className="inline-block w-3.5 h-3.5 border-2 border-current border-r-transparent rounded-full animate-spin" />
-              Scanning QR Code...
-            </>
-          ) : (
-            error
-          )}
+      {loading && (
+        <div className="flex items-center justify-center gap-2 py-2 px-3 text-sm mt-3 text-accent">
+          <span className="inline-block w-3.5 h-3.5 border-2 border-current border-r-transparent rounded-full animate-spin" />
+          Scanning QR Code...
+        </div>
+      )}
+
+      {error && !loading && (
+        <div className="flex items-start justify-between gap-3 py-2 px-3 text-sm mt-3 text-error">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={onClear}
+            className="shrink-0 text-text2 hover:text-text transition-colors underline underline-offset-2"
+          >
+            Clear
+          </button>
+        </div>
+      )}
+
+      {previewUrl && !loading && (
+        <div className="mt-4">
+          <div className="relative rounded-lg overflow-hidden border border-border bg-surface">
+            <img
+              src={previewUrl}
+              alt="Uploaded QR code preview"
+              className="block w-full max-h-64 object-contain"
+            />
+            <button
+              type="button"
+              onClick={onClear}
+              aria-label="Remove preview"
+              className="absolute top-2 right-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-black/60 text-white text-sm hover:bg-black/80 transition-colors"
+            >
+              ×
+            </button>
+          </div>
+          <div className="text-[0.65rem] text-text2 text-center mt-1.5">
+            Preview of the uploaded image
+          </div>
         </div>
       )}
     </div>

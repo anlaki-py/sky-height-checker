@@ -2,7 +2,7 @@ function luminance(r: number, g: number, b: number): number {
   return 0.299 * r + 0.587 * g + 0.114 * b;
 }
 
-function preprocess(src: ImageData, dst: Uint8ClampedArray, contrast: number, brightness: number): ImageData {
+function applyContrast(src: ImageData, dst: Uint8ClampedArray, contrast: number, brightness: number): ImageData {
   const f = (259 * (contrast + 255)) / (255 * (259 - contrast));
   for (let i = 0; i < dst.length; i += 4) {
     const g = f * (luminance(src.data[i], src.data[i + 1], src.data[i + 2]) - 128) + 128 + brightness;
@@ -22,6 +22,10 @@ function binarize(src: ImageData, dst: Uint8ClampedArray, thresh: number): Image
   return new ImageData(dst as unknown as Uint8ClampedArray<ArrayBuffer>, src.width, src.height);
 }
 
+function newBufferLike(src: ImageData): Uint8ClampedArray {
+  return new Uint8ClampedArray(src.data.length);
+}
+
 export async function scanQR(
   canvas: HTMLCanvasElement,
   ctx: CanvasRenderingContext2D,
@@ -37,16 +41,15 @@ export async function scanQR(
     canvas.height = h;
     ctx.drawImage(img, 0, 0, w, h);
     const orig = ctx.getImageData(0, 0, w, h);
-    const buf = new Uint8ClampedArray(orig.data);
 
-    const fastPasses: ((d: ImageData) => ImageData)[] = [
+    const passes: ((d: ImageData) => ImageData)[] = [
       (d) => d,
-      (d) => preprocess(d, buf, 50, 0),
-      (d) => binarize(d, buf, 128),
-      (d) => binarize(d, buf, 100),
+      (d) => applyContrast(d, newBufferLike(d), 50, 0),
+      (d) => binarize(d, newBufferLike(d), 128),
+      (d) => binarize(d, newBufferLike(d), 100),
     ];
 
-    for (const p of fastPasses) {
+    for (const p of passes) {
       const pd = p(orig);
       const code = jsQR(pd.data, pd.width, pd.height, {
         inversionAttempts: 'dontInvert',
@@ -56,8 +59,8 @@ export async function scanQR(
 
     if (s === 1.0) {
       const fallbackPasses: ((d: ImageData) => ImageData)[] = [
-        (d) => preprocess(d, buf, 80, -20),
-        (d) => binarize(d, buf, 150),
+        (d) => applyContrast(d, newBufferLike(d), 80, -20),
+        (d) => binarize(d, newBufferLike(d), 150),
       ];
       for (const p of fallbackPasses) {
         const pd = p(orig);
