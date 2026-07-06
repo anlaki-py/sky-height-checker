@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { useQR } from './hooks/useQR';
 import { UploadCard } from './components/UploadCard';
+import { ResultSkeleton } from './components/ResultSkeleton';
 
 const ResultsCard = lazy(() =>
   import('./components/ResultsCard').then((m) => ({ default: m.ResultsCard })),
@@ -25,11 +26,12 @@ export default function App() {
         onClear={reset}
       />
 
-      {result && (
-        <div className="mt-5 w-full max-w-md">
-          <Suspense fallback={null}><ResultsCard result={result} /></Suspense>
-        </div>
-      )}
+      <div className="mt-5 w-full max-w-md">
+        {loading && <ResultSkeleton />}
+        {result && !loading && (
+          <Suspense fallback={<ResultSkeleton />}><ResultsCard result={result} /></Suspense>
+        )}
+      </div>
 
       <canvas ref={canvasRef} className="hidden" />
     </div>

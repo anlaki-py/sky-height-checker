@@ -1,4 +1,5 @@
 import { useRef, useCallback, useState } from 'react';
+import { ErrorBanner } from './ErrorBanner';
 
 interface UploadCardProps {
   onFile: (file: File) => void;
@@ -9,11 +10,20 @@ interface UploadCardProps {
   onClear: () => void;
 }
 
+type Tab = 'image' | 'camera' | 'url';
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'image', label: 'Image' },
+  { id: 'camera', label: 'Camera' },
+  { id: 'url', label: 'URL' },
+];
+
 export function UploadCard({ onFile, onURL, error, loading, previewUrl, onClear }: UploadCardProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const urlInputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [tab, setTab] = useState<Tab>('image');
 
   const handleFileChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -66,76 +76,118 @@ export function UploadCard({ onFile, onURL, error, loading, previewUrl, onClear 
     if (urlInputRef.current) onURL(urlInputRef.current.value);
   }, [onURL]);
 
+  const switchTab = useCallback((next: Tab) => {
+    setTab(next);
+    if (next === 'camera') {
+      setTimeout(() => cameraInputRef.current?.click(), 0);
+    }
+  }, []);
+
   return (
     <div className="w-full max-w-md">
       <div
-        role="button"
-        tabIndex={0}
-        aria-label="Upload QR code image"
-        onClick={handleDropClick}
-        onKeyDown={handleDropKeyDown}
-        onDragOver={handleDragOver}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
-          loading ? 'opacity-60 pointer-events-none' : ''
-        } ${
-          isDragging
-            ? 'border-accent bg-accent/5'
-            : 'border-border hover:border-accent'
-        }`}
+        role="tablist"
+        aria-label="Input mode"
+        className="grid grid-cols-3 gap-1 p-1 mb-3 rounded-lg bg-surface border border-border"
       >
-        <p className="text-text2 text-sm">
-          Tap to upload or drag & drop your Outfit QR Code screenshot
-        </p>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,image/avif"
-          className="hidden"
-          onChange={handleFileChange}
-        />
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => switchTab(t.id)}
+            disabled={loading}
+            className={`py-2 text-sm font-medium rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+              tab === t.id
+                ? 'bg-accent text-white'
+                : 'text-text2 hover:text-text hover:bg-border/50'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      <button
-        type="button"
-        onClick={() => cameraInputRef.current?.click()}
-        disabled={loading}
-        className="block w-full mt-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-text cursor-pointer transition-colors hover:bg-border disabled:opacity-40 disabled:cursor-not-allowed"
-        aria-label="Take a photo with your camera"
-      >
-        Take Photo
-      </button>
-      <input
-        ref={cameraInputRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={handleFileChange}
-        aria-hidden="true"
-      />
-
-      <div className="mt-3 flex gap-2.5">
-        <label htmlFor="url-input" className="sr-only">Outfit QR URL</label>
-        <input
-          ref={urlInputRef}
-          id="url-input"
-          type="text"
-          placeholder="https://sky.thatg.co/o=..."
-          onKeyDown={(e) => e.key === 'Enter' && handleURLSubmit()}
-          className="flex-1 bg-surface border border-border rounded-lg px-3.5 py-2.5 text-text text-sm outline-none transition-colors focus:border-accent placeholder:text-text2"
-        />
-        <button
-          type="button"
-          onClick={handleURLSubmit}
-          disabled={loading}
-          className="px-4 py-2.5 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      {tab === 'image' && (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Upload QR code image"
+          onClick={handleDropClick}
+          onKeyDown={handleDropKeyDown}
+          onDragOver={handleDragOver}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+          className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+            loading ? 'opacity-60 pointer-events-none' : ''
+          } ${
+            isDragging
+              ? 'border-accent bg-accent/5'
+              : 'border-border hover:border-accent'
+          }`}
         >
-          Decode
-        </button>
-      </div>
+          <p className="text-text2 text-sm">
+            Tap to upload or drag & drop your Outfit QR Code screenshot
+          </p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,image/avif"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+        </div>
+      )}
+
+      {tab === 'camera' && (
+        <div className="flex flex-col items-center gap-3 rounded-lg border border-border p-8 text-center">
+          <button
+            type="button"
+            onClick={() => cameraInputRef.current?.click()}
+            disabled={loading}
+            className="px-5 py-2.5 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Open Camera
+          </button>
+          <p className="text-text2 text-xs">
+            Capture a clear, well-lit photo of the Outfit QR Code
+          </p>
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={handleFileChange}
+            aria-hidden="true"
+          />
+        </div>
+      )}
+
+      {tab === 'url' && (
+        <div className="flex gap-2.5">
+          <label htmlFor="url-input" className="sr-only">Outfit QR URL</label>
+          <input
+            ref={urlInputRef}
+            id="url-input"
+            type="text"
+            placeholder="https://sky.thatg.co/o=..."
+            onKeyDown={(e) => e.key === 'Enter' && handleURLSubmit()}
+            disabled={loading}
+            className="flex-1 bg-surface border border-border rounded-lg px-3.5 py-2.5 text-text text-sm outline-none transition-colors focus:border-accent placeholder:text-text2 disabled:opacity-40"
+          />
+          <button
+            type="button"
+            onClick={handleURLSubmit}
+            disabled={loading}
+            className="px-4 py-2.5 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent2 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Decode
+          </button>
+        </div>
+      )}
 
       {loading && (
         <div className="flex items-center justify-center gap-2 py-2 px-3 text-sm mt-3 text-accent">
@@ -144,18 +196,7 @@ export function UploadCard({ onFile, onURL, error, loading, previewUrl, onClear 
         </div>
       )}
 
-      {error && !loading && (
-        <div className="flex items-start justify-between gap-3 py-2 px-3 text-sm mt-3 text-error">
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={onClear}
-            className="shrink-0 text-text2 hover:text-text transition-colors underline underline-offset-2"
-          >
-            Clear
-          </button>
-        </div>
-      )}
+      {error && !loading && <ErrorBanner message={error} onClear={onClear} />}
 
       {previewUrl && !loading && (
         <div className="mt-4">

@@ -1,0 +1,12 @@
+{
+  "name": "Sky Height Checker",
+  "short_name": "Sky Height",
+  "description": "Decode your Sky kid's height from the Outfit QR Code",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#9333ea",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
